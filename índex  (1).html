@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histórias de Zumbir</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:"Poppins",Arial,sans-serif;margin:0;background:#f5f7fa;color:#333;}
+header{background:linear-gradient(90deg,#0078d4,#004d99);color:#fff;text-align:center;padding:2rem 1rem;box-shadow:0 3px 10px rgba(0,0,0,0.2);}
+header h1{margin:0;font-size:2rem;}
+header p{margin:.5rem 0 1rem;}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;}
+nav button{background:#fff;color:#0078d4;border:none;padding:.6rem 1.2rem;border-radius:25px;cursor:pointer;font-weight:600;transition:.3s;}
+nav button:hover,nav button.active{background:#004d99;color:#fff;transform:scale(1.05);}
+main{padding:2rem;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;opacity:1;transition:opacity .5s ease;}
+.card{background:#fff;border-radius:15px;box-shadow:0 4px 10px rgba(0,0,0,0.1);overflow:hidden;transform:scale(1);transition:transform .3s;}
+.card:hover{transform:scale(1.03);}
+.card img{width:100%;height:200px;object-fit:cover;}
+.card-content{padding:1rem;}
+.card-content h3{color:#0078d4;margin:.5rem 0;}
+.card-content p{font-size:.9rem;text-align:justify;}
+footer{text-align:center;background:#eee;padding:1rem;font-size:.9rem;}
+footer a{color:#0078d4;text-decoration:none;font-weight:bold;}
+.hidden{display:none;}
+#adminSection{max-width:700px;margin:2rem auto;padding:2rem;background:white;border-radius:15px;box-shadow:0 3px 10px rgba(0,0,0,0.1);}
+#loginBox{text-align:center;}
+#loginBox input{padding:.6rem;width:80%;border-radius:8px;border:1px solid #ccc;margin:.5rem 0;}
+#loginBox button{padding:.6rem 1.2rem;border:none;border-radius:8px;background:#0078d4;color:#fff;font-weight:600;cursor:pointer;}
+#loginBox button:hover{background:#005fa3;}
+form input,form select,form textarea{width:100%;padding:.8rem;margin:.4rem 0;border-radius:8px;border:1px solid #ccc;}
+form button{width:100%;padding:.8rem;background:#0078d4;border:none;color:#fff;font-weight:600;border-radius:8px;cursor:pointer;}
+form button:hover{background:#005fa3;}
+#exportarBtn{margin-top:1rem;width:100%;padding:.8rem;background:#009961;border:none;color:#fff;font-weight:600;border-radius:8px;cursor:pointer;}
+#exportarBtn:hover{background:#007c4d;}
+.fade{opacity:0;transition:opacity .5s ease;}
+.fade.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Histórias de Zumbir</h1>
+  <p>Uma biblioteca digital de grandes personalidades</p>
+  <nav>
+    <button class="tab-btn active" data-tab="home">Início</button>
+    <button class="tab-btn" data-tab="politicos">Políticos</button>
+    <button class="tab-btn" data-tab="artistas">Artistas</button>
+    <button class="tab-btn" data-tab="cientistas">Cientistas</button>
+    <button class="tab-btn" data-tab="jogadores">Jogadores</button>
+    <button class="tab-btn" data-tab="admin">Administração</button>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="tab-content show fade">
+    <div class="grid" id="biografiasContainer"></div>
+  </section>
+
+  <section id="politicos" class="tab-content hidden fade">
+    <h2>Políticos</h2>
+    <div class="grid" id="politicosContainer"></div>
+  </section>
+
+  <section id="artistas" class="tab-content hidden fade">
+    <h2>Artistas</h2>
+    <div class="grid" id="artistasContainer"></div>
+  </section>
+
+  <section id="cientistas" class="tab-content hidden fade">
+    <h2>Cientistas</h2>
+    <div class="grid" id="cientistasContainer"></div>
+  </section>
+
+  <section id="jogadores" class="tab-content hidden fade">
+    <h2>Jogadores</h2>
+    <div class="grid" id="jogadoresContainer"></div>
+  </section>
+
+  <section id="admin" class="tab-content hidden fade">
+    <div id="loginBox">
+      <h2>Área Administrativa</h2>
+      <input type="password" id="senha" placeholder="Digite a senha">
+      <button id="entrarBtn">Entrar</button>
+    </div>
+
+    <div id="adminSection" class="hidden">
+      <h2>Adicionar Nova Biografia</h2>
+      <form id="bioForm">
+        <input type="text" id="nome" placeholder="Nome completo" required>
+        <select id="categoria" required>
+          <option value="">Selecione uma categoria</option>
+          <option value="Políticos">Políticos</option>
+          <option value="Artistas">Artistas</option>
+          <option value="Cientistas">Cientistas</option>
+          <option value="Jogadores">Jogadores</option>
+        </select>
+        <input type="text" id="imagem" placeholder="URL da imagem (opcional)">
+        <textarea id="descricao" placeholder="Escreva a biografia completa..." required></textarea>
+        <button type="submit">Salvar Biografia</button>
+      </form>
+      <button id="exportarBtn">Exportar biografias (JSON)</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2025 Histórias de Zumbir — Criado por Renan Silvano
+</footer>
+
+<script>
+// ======== TAB INTERATIVA ========
+const tabs=document.querySelectorAll(".tab-btn");
+const contents=document.querySelectorAll(".tab-content");
+tabs.forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    tabs.forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    contents.forEach(c=>{c.classList.add("hidden");c.classList.remove("show");});
+    const active=document.getElementById(tab.dataset.tab);
+    active.classList.remove("hidden");
+    setTimeout(()=>active.classList.add("show"),50);
+  });
+});
+
+// ======== DADOS ========
+let biografias=[
+  {nome:"Nelson Mandela",categoria:"Políticos",imagem:"https://upload.wikimedia.org/wikipedia/commons/0/0d/Nelson_Mandela-2008_%28edit%29.jpg",descricao:"Líder sul-africano que lutou contra o apartheid e se tornou símbolo mundial de paz e justiça."},
+  {nome:"Frida Kahlo",categoria:"Artistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/1/1b/Frida_Kahlo_%28self_portrait%29.jpg",descricao:"Pintora mexicana conhecida por suas obras intensas e autorretratos emocionais."},
+  {nome:"Albert Einstein",categoria:"Cientistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/d/d3/Albert_Einstein_Head.jpg",descricao:"Físico teórico que desenvolveu a teoria da relatividade, transformando a ciência moderna."},
+  {nome:"Pelé",categoria:"Jogadores",imagem:"https://upload.wikimedia.org/wikipedia/commons/b/b8/Pele_1970.jpg",descricao:"Jogador brasileiro considerado um dos maiores atletas da história do futebol mundial."},
+  {nome:"Barack Obama",categoria:"Políticos",imagem:"https://upload.wikimedia.org/wikipedia/commons/8/8d/President_Barack_Obama.jpg",descricao:"44º presidente dos Estados Unidos e primeiro afro-americano a ocupar o cargo, símbolo da igualdade racial."},
+  {nome:"Martin Luther King Jr.",categoria:"Políticos",imagem:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Martin_Luther_King_Jr_NYWTS.jpg",descricao:"Líder do movimento dos direitos civis nos EUA, defensor da justiça e da não violência."},
+  {nome:"Kwame Nkrumah",categoria:"Políticos",imagem:"https://upload.wikimedia.org/wikipedia/commons/5/5b/Kwame_Nkrumah_%28cropped%29.jpg",descricao:"Primeiro presidente de Gana, símbolo da independência africana e da luta anticolonial."},
+  {nome:"Ellen Johnson Sirleaf",categoria:"Políticos",imagem:"https://upload.wikimedia.org/wikipedia/commons/8/8e/Ellen_Johnson_Sirleaf_2015.jpg",descricao:"Primeira mulher presidente da África, vencedora do Nobel da Paz e líder na reconstrução da Libéria."},
+  {nome:"Patrice Lumumba",categoria:"Políticos",imagem:"https://upload.wikimedia.org/wikipedia/commons/3/35/Patrice_Lumumba.jpg",descricao:"Primeiro-ministro do Congo e ícone da luta contra o colonialismo."},
+  {nome:"Beyoncé",categoria:"Artistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/0/04/Beyonce_2019_by_Glenn_Francis.jpg",descricao:"Cantora e performer americana, uma das artistas mais influentes do século XXI."},
+  {nome:"Chadwick Boseman",categoria:"Artistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/8/8a/Chadwick_Boseman_by_Gage_Skidmore_July_2017_%28cropped%29.jpg",descricao:"Ator conhecido por interpretar Pantera Negra, símbolo de representatividade negra no cinema."},
+  {nome:"Viola Davis",categoria:"Artistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/8/8b/Viola_Davis_2016.jpg",descricao:"Atriz premiada, primeira negra a conquistar a Tríplice Coroa da atuação."},
+  {nome:"Bob Marley",categoria:"Artistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/b/b3/Bob_Marley_in_Concert_Zurich_05-30-80.jpg",descricao:"Cantor jamaicano, ícone do reggae e da cultura rastafári."},
+  {nome:"Denzel Washington",categoria:"Artistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/3/38/Denzel_Washington_by_Gage_Skidmore.jpg",descricao:"Ator e diretor renomado, reconhecido por papéis marcantes e prêmios de atuação."},
+  {nome:"Katherine Johnson",categoria:"Cientistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/d/d3/Katherine_Johnson_1983.jpg",descricao:"Matemática da NASA, essencial para o sucesso das missões espaciais americanas."},
+  {nome:"Mae Jemison",categoria:"Cientistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/2/23/Mae_Carol_Jemison.jpg",descricao:"Primeira mulher negra a viajar para o espaço."},
+  {nome:"George Washington Carver",categoria:"Cientistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/8/89/George_Washington_Carver_c1910.jpg",descricao:"Cientista agrícola que revolucionou a agricultura sustentável no sul dos EUA."},
+  {nome:"Neil deGrasse Tyson",categoria:"Cientistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/e/e5/Neil_deGrasse_Tyson_at_Howard_University_September_28%2C_2010.jpg",descricao:"Astrofísico e divulgador científico americano, reconhecido mundialmente."},
+  {nome:"Marie Maynard Daly",categoria:"Cientistas",imagem:"https://upload.wikimedia.org/wikipedia/commons/8/85/Marie_Maynard_Daly_chemistry_pioneer.jpg",descricao:"Primeira mulher negra a obter doutorado em química nos EUA."},
+  {nome:"Usain Bolt",categoria:"Jogadores",imagem:"https://upload.wikimedia.org/wikipedia/commons/f/f3/Usain_Bolt_Rio_100m_final_2016_crop.jpg",descricao:"Velocista jamaicano, homem mais rápido do mundo e multicampeão olímpico."},
+  {nome:"Serena Williams",categoria:"Jogadores",imagem:"https://upload.wikimedia.org/wikipedia/commons/6/6d/Serena_Williams_2013_US_Open_%2810098072116%29.jpg",descricao:"Tenista americana, uma das maiores atletas de todos os tempos."},
+  {nome:"LeBron James",categoria:"Jogadores",imagem:"https://upload.wikimedia.org/wikipedia/commons/5/5d/LeBron_James_Lakers_%28cropped%29.jpg",descricao:"Jogador da NBA, exemplo de talento, liderança e ativismo social."},
+  {nome:"Lewis Hamilton",categoria:"Jogadores",imagem:"https://upload.wikimedia.org/wikipedia/commons/0/07/Lewis_Hamilton_2016_Malaysia_2.jpg",descricao:"Piloto britânico, heptacampeão mundial de Fórmula 1 e ativista pela igualdade racial."},
+  {nome:"Marta Vieira da Silva",categoria:"Jogadores",imagem:"https://upload.wikimedia.org/wikipedia/commons/e/e9/Marta_2019.jpg",descricao:"Jogadora brasileira, considerada a maior futebolista da história do futebol feminino."}
+];
+
+if(localStorage.getItem("biografias")){
+  biografias=JSON.parse(localStorage.getItem("biografias"));
+}
+
+// ======== RENDERIZAÇÃO ========
+function renderizar(){
+  const geral=document.getElementById("biografiasContainer");
+  const grupos={
+    "Políticos":document.getElementById("politicosContainer"),
+    "Artistas":document.getElementById("artistasContainer"),
+    "Cientistas":document.getElementById("cientistasContainer"),
+    "Jogadores":document.getElementById("jogadoresContainer")
+  };
+  geral.innerHTML="";
+  for(let g in grupos){grupos[g].innerHTML="";}
+  biografias.forEach(b=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+      <img src="${b.imagem||"https://via.placeholder.com/400x200"}" alt="${b.nome}" loading="lazy">
+      <div class="card-content">
+        <h3>${b.nome}</h3>
+        <p><strong>${b.categoria}</strong></p>
+        <p>${b.descricao.slice(0,150)}...</p>
+      </div>`;
+    geral.appendChild(card);
+    grupos[b.categoria]?.appendChild(card.cloneNode(true));
+  });
+}
+renderizar();
+
+// ======== ADMIN ========
+const senhaCorreta="Renan1709";
+const entrarBtn=document.getElementById("entrarBtn");
+const senha=document.getElementById("senha");
+const loginBox=document.getElementById("loginBox");
+const adminSection=document.getElementById("adminSection");
+
+entrarBtn.addEventListener("click",()=>{
+  if(senha.value===senhaCorreta){
+    loginBox.classList.add("hidden");
+    adminSection.classList.remove("hidden");
+  }else alert("Senha incorreta!");
+});
+
+document.getElementById("bioForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nome=document.getElementById("nome").value;
+  const categoria=document.getElementById("categoria").value;
+  const imagem=document.getElementById("imagem").value;
+  const descricao=document.getElementById("descricao").value;
+  biografias.push({nome,categoria,imagem,descricao});
+  localStorage.setItem("biografias",JSON.stringify(biografias));
+  alert("Biografia adicionada!");
+  e.target.reset();
+  renderizar();
+});
+
+document.getElementById("exportarBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(biografias,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="biografias.json";a.click();
+});
+</script>
+</body>
+</html>
